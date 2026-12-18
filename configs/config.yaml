@@ -1,0 +1,86 @@
+project:
+  name: AI Complaint Processing System
+
+providers:
+
+  openai:
+    api_key_env: OPENAI_API_KEY
+
+  gemini:
+    api_key_env: GOOGLE_API_KEY
+
+workflow:
+
+  parallel_processing: true
+
+  max_workers: 4
+
+cache:
+
+  enabled: true
+
+  skip_llm_if_processed: true
+
+supported_formats:
+
+  - .pdf
+  - .docx
+  - .txt
+
+tasks:
+
+  extraction:
+
+    provider: openai
+
+    model: gpt-4o-mini
+
+    temperature: 0.0
+
+    max_tokens: 2000
+
+  email_generation:
+
+    provider: gemini
+
+    model: gemini-3.8-flash
+
+    temperature: 0.4
+
+    max_tokens: 1000
+
+  summary_generation:
+
+    provider: gemini
+
+    model: gemini-3.8-flash
+
+    temperature: 0.2
+
+    max_tokens: 1000
+
+fallback:
+
+  provider: openai
+
+  model: gpt-4o-mini
+
+  temperature: 0.2
+
+  max_tokens: 1500
+
+paths:
+
+  input_folder: data
+
+  structured_data:
+    output/structured_data
+
+  email_output:
+    output/customer_emails
+
+  summary_output:
+    output/case_summaries
+
+  report_output:
+    output/reports/final_report.csv
