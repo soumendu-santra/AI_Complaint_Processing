@@ -11,6 +11,7 @@ import streamlit as st
 
 from src.utils.config_loader import load_config
 from src.workflow.orchestrator import ComplaintWorkflow
+from src.utils.report_generator import ReportGenerator
 
 
 # ==========================================================
@@ -287,21 +288,67 @@ if report_df is not None:
 else:
 
     st.info(
-        "No batch report available. Run main.py to generate final_report.csv."
+        "No batch report available. Click Generate / Refresh Report to generate final_report.csv."
     )
 
 
 # ==========================================================
-# FINAL REPORT TABLE
+# FINAL REPORT TABLE & REPORT GENERATION
 # ==========================================================
 
 st.divider()
 
-st.header(
-    "📋 Final Report Table"
+st.header("📋 Final Report Table")
+
+st.markdown(
+    """
+Generate a consolidated report from previously
+processed complaint documents.
+
+Report generation uses existing structured data
+and does not make additional LLM API calls.
+"""
 )
 
-if report_df is not None:
+# ----------------------------------------------------------
+# GENERATE REPORT BUTTON
+# ----------------------------------------------------------
+
+if st.button(
+    "📊 Generate / Refresh Report",
+    use_container_width=True
+):
+
+    with st.spinner("Generating consolidated report..."):
+
+        report_generator = ReportGenerator(config)
+
+        report_df = report_generator.generate()
+
+        if report_df.empty:
+
+            st.warning(
+                "No valid structured complaint records found."
+            )
+
+        else:
+
+            st.success(
+                f"Report generated with {len(report_df)} cases."
+            )
+
+
+# ----------------------------------------------------------
+# LOAD EXISTING REPORT
+# ----------------------------------------------------------
+
+report_df = load_report()
+
+if report_df is not None and not report_df.empty:
+
+    # ------------------------------------------------------
+    # DISPLAY CSV TABLE
+    # ------------------------------------------------------
 
     st.dataframe(
         report_df,
@@ -309,22 +356,30 @@ if report_df is not None:
         hide_index=True
     )
 
+    # ------------------------------------------------------
+    # DOWNLOAD REPORT
+    # ------------------------------------------------------
+
     st.download_button(
-        "⬇ Download Report",
-        report_df.to_csv(
+
+        label="⬇ Download CSV Report",
+
+        data=report_df.to_csv(
             index=False
-        ),
-        "final_report.csv",
-        "text/csv"
+        ).encode("utf-8"),
+
+        file_name="final_report.csv",
+
+        mime="text/csv",
+
+        use_container_width=True
     )
 
 else:
 
-    st.warning(
-        "final_report.csv not available."
+    st.info(
+        "No report available. Click Generate / Refresh Report."
     )
-
-
 # ==========================================================
 # GENERATED DOCUMENTS
 # ==========================================================

@@ -52,6 +52,7 @@ files = [
     "src/utils/logger.py",
     "src/utils/config_loader.py",
     "src/utils/helper.py",
+    "src/utils/report_generator.py",
 
     "src/workflow/orchestrator.py",
     "cache/processed_files.json",
